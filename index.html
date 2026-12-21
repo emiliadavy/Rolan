@@ -55,7 +55,8 @@ const catalog=[
 ['HARBOR INN','Room and rest',35,0,75,'Tom','Quiet room upstairs. I can hold your calls.'],
 ['LUMIÈRE ★★','Seafood menu',125,85,75,'Mia','The diver scallops are our specialty.'],
 ['VELOCE','Veloce GT',1850,0,0,'Val','Take a look at the coupe. It’s faster than it looks.']]
-const locations=[[24,24,0],[-24,24,3],[-72,-24,13],[72,24,10],[24,-72,9],[-24,-72,1],[72,72,2],[-72,72,4],[120,72,6],[-120,-24,11],[-120,24,12],[72,-120,5],[-72,-120,7],[24,120,8],[-24,120,14],[-120,-72,15],[120,-72,16],[120,120,17]]
+catalog.push(['ELM BANK','Vault',650,0,0,'Miles','Welcome to Elm Bank. The lobby is open.'],['CROWN BANK','Vault',1250,0,0,'Claire','Welcome to Crown. Can I help you today?'],['ATLAS BANK','Vault',2200,0,0,'Drew','Good afternoon. Private banking is by appointment.'])
+const locations=[[24,-120,18],[-168,24,19],[216,120,20],[24,24,0],[-24,24,3],[-72,-24,13],[72,24,10],[24,-72,9],[-24,-72,1],[72,72,2],[-72,72,4],[120,72,6],[-120,-24,11],[-120,24,12],[72,-120,5],[-72,-120,7],[24,120,8],[-24,120,14],[-120,-72,15],[120,-72,16],[120,120,17]]
 for(let i=0;i<36;i++){let x=(i%6-3)*192+72,z=(Math.floor(i/6)-3)*192+72;if(abs(x)>170||abs(z)>170)locations.push([x,z,i%18])}
 let glassMat=new T.MeshPhongMaterial({color:0x8ddbef,opacity:.32,transparent:true,depthWrite:false}),neons=[glow(0xff9876),glow(0x56e5ce),glow(0xff74bf),glow(0xffdf8d)]
 function venue(x,z,id){
@@ -72,7 +73,21 @@ function venue(x,z,id){
  block(c,x,3.33,z+13.3,28,.12,.12)
  solid(0x162437,-8+x,z-3,8,1.3,1.1);block(c,x-8,1.17,z-3,8,.16,1.4)
  block(0x0d1521,x-6,1.54,z-3,.8,.58,.28);block(c,x-6,1.58,z-2.85,.68,.39,.04)
- if(dealer){
+ if(id>=18){
+  s.bank=true;s.vault=point(x+3,z-7);s.stars=id-15;s.prize=catalog[id][2]
+  solid(0x1b2e3d,x+3,z-11,10,2,5)
+  let safe=group(scene,x+3,2.52,z-9.85)
+  for(let [diam,col,depth] of [[4.8,0x8497a4,0],[4.42,0x172b38,.09],[4.08,0x556b7c,.17],[1.22,0xecc17a,.26]]){
+   mesh(safe,col,0,0,depth,diam,.17,diam,new T.CylinderGeometry(.5,.5,1,32)).rotation.x=pi/2}
+  let wheel=group(safe,0,0,.4)
+  for(let i=0;i<4;i++)mesh(wheel,0xffdb94,0,0,0,.11,2.64,.1).rotation.z=i*pi/4
+  s.wheel=wheel
+  for(let i=0;i<12;i++)mesh(safe,0x192737,1.81*cos(i*pi/6),1.81*sin(i*pi/6),.32,.19,.19,.11,ball)
+  for(let l of [-1,1])for(let n=0;n<3;n++){let px=x+3+l*3.4,pz=z+n*3-3;block(0xdac392,px,.73,pz,.13,1.32,.13,tube);block(0xffce70,px,1.42,pz,.24,.24,.24,ball)}
+  for(let n=0;n<7;n++)block(0xe4c384,x+3,.185,z+8-2*n,.18,.025,1.1)
+  for(let k=0;k<4;k++)for(let n=0;n<5;n++){block(0x556470,x+9+k*1.1,1+n*.7,z-12,1,.6,.51);block(0xe8c389,x+9+k*1.1,1+n*.7,z-11.71,.32,.08,.08)}
+  sign('VAULT',x+3,z-9.4,'#ffd991',5.9)
+ }else if(dealer){
  s.pane=mesh(scene,glassMat,x+2,1.7,z+13,8,3.2,.12)
  block(0x24252a,x+2,.16,z+3,7,.1,8,tube);block(c,x+2,.22,z+3,6,.06,7,tube)
  }else if(id>=10&&id<=12){
@@ -363,7 +378,7 @@ ride=v;Object.assign(hero,point(v.x,v.z));hero.g.visible=false;camYaw=v.a;pitch=
 
 
 function spark(p,blood=false,pool=false){if(blood&&!cfg.blood)return;for(let i=0;i<(pool?1:7);i++){let g=mesh(scene,blood?0x98192a:0xffb82d,p.x,pool?.135:1,p.z,pool?1.4:.07,pool?.015:.09,pool?1:.07,ball);fx.push({g,blood,life:pool?15:.38,dx:pool?0:r()*5-2.5,dz:pool?0:r()*5-2.5,dy:pool?0:r()*4,pool})}}
-function hurt(n){if(dead||mode!=='play')return;let a=min(armor,n*.6);armor-=a;hero.hp-=n-a;if(t>painAt){painAt=t+4;say(hero.name+'|Ah!')}hero.hit=.45;shock=.3;flash=.72;if(n>28)hero.down=1.1;spark(hero,true);tone(100,.22);if(hero.hp<=0){dead=1.6;spark(hero,true,true)}}
+function hurt(n){if(dead||mode!=='play')return;let a=min(armor,n*.6);armor-=a;hero.hp-=n-a;if(t>painAt){painAt=t+4;say(hero.name+'|Ah!')}hero.hit=.45;shock=.3;flash=.72;if(n>28)hero.down=1.1;spark(hero,true);tone(100,.22);if(hero.hp<=0){heist=null;dead=1.6;spark(hero,true,true)}}
 function hit(p,n){p.hp-=n;p.hit=.45;spark(p,true);if(n>=50)p.down=1.3;if(p.hp<=0){spark(p,true,true);if(p.name==='Police')wanted(1)}}
 let bat=false
 function clear(a,b){let d=dist(a,b),yaw=ang(a,b);for(let i=1;i<d;i+=1)if(blocked(step(a,yaw,i),.01,1.5))return false;return true}
@@ -411,7 +426,7 @@ hero.vy-=dt*19;hero.y+=hero.vy*dt;if(hero.y<ground){if(hero.vy< -10)hurt((-hero.
 if(held.fire&&!inside)strike(true)}
 if(mode!=='play')return
 if(report>0&&(report-=dt)<=0){wanted(1);notify('A witness called the police')}
-if(heat){law();if(mode!=='play')return}
+if(heat){law();if(mode!=='play')return}settleBank()
 
 
 
@@ -423,7 +438,7 @@ if(p.name==='Resident'&&p.started)walkLocal(p)
 if(p.patrol){p.x=-24+p.patrol*(5+sin(t)*4);p.a=pi;p.walk=2;if(task==='sneak'&&dist(p,hero)<(held.c?1.3:5)){place(-24,7);notify('Spotted • crouch and approach from the side')}}
 if(!inside&&foes.includes(p)&&dist(hero,p)<75)enemy(p)}
 for(let item of items){item.g.rotation.y+=dt;if(item.g.visible&&dist(hero,item)<1.8){if(item.type===0){hero.hp=100;armor=60}else if(item.type===1)ammo+=30;else {cash+=100;wallet()};item.g.visible=false;tone(650)}}
-if(inside)return;if(task==='combat'&&foes.every(p=>p.hp<=0)){if(ride)exitCar();next()}else if(task==='drive'&&ride&&dist(hero,target)<6&&(level!==7||ride.kind==='truck')&&(level!==5||ride===missionRide)){if(level===5){delivered=ride;exitCar();delivered.x=36;delivered.z=93;sync(delivered)}next()}
+if(inside||heist)return;if(task==='combat'&&foes.every(p=>p.hp<=0)){if(ride)exitCar();next()}else if(task==='drive'&&ride&&dist(hero,target)<6&&(level!==7||ride.kind==='truck')&&(level!==5||ride===missionRide)){if(level===5){delivered=ride;exitCar();delivered.x=36;delivered.z=93;sync(delivered)}next()}
 }
 let joyX=0,joyY=0,lookId=null,lx,ly,stickId=null
 function action(k,on){if(mode==='safe'&&k==='f'&&on){use();return}if(mode!=='play')return;if(k==='m'&&on){guide();return}if(inside&&!['w','s','a','d','f','shift','c',' '].includes(k))return
@@ -466,7 +481,7 @@ if(ct>23)skipScene()}
 function hud(){objective();$('hpNum').innerText=Math.ceil(hero.hp);$('food').value=hunger;$('foodNum').innerText=Math.ceil(hunger);$('armorNum').innerText=Math.ceil(armor);$('hp').value=hero.hp;$('armor').value=armor;$('who').innerText=hero.name+' · '+(inside?'County jail':ride?'Fuel '+Math.ceil(ride.fuel??100)+'%':guns[gunType]);$('money').innerText='₥'+cash+'  /  '+ammo+' RDS';$('stars').innerText='★'.repeat(heat)+'☆'.repeat(5-heat)+(ride?' '+Math.round(abs(ride.v)*3.6):held.c?' LOW':'')
 let q=$('map').getContext('2d');q.fillStyle='#0c2433';q.fillRect(0,0,240,240);q.save();q.translate(120,120);q.rotate(-camYaw);let dest=gps(),sc=dest?clamp(99/max(1,dist(hero,dest)),.1,1.6):.85;q.scale(sc,sc);q.translate(-hero.x,-hero.z);q.fillStyle='#36464f';q.fillRect(-576,-576,1152,1152);q.fillRect(166,-42,54,84);q.fillStyle='#97a3a6';for(let i=-576;i<=576;i+=48){q.fillRect(i-4,-576,8,1152);q.fillRect(-576,i-4,1152,8)}q.fillRect(110,-5,100,10);q.fillStyle='#387660';q.fillRect(6,-42,36,36)
 function dot(p,c,a=4){q.fillStyle=c;q.beginPath();q.arc(p.x,p.z,a/sc,0,pi*2);q.fill()}
-dot(shop,'#56fabe',6);for(let v of cars)dot(v,v.kind==='cop'?'#3385ff':'#dae2ec',v.kind==='cop'?6:2);for(let p of foes)if(p.hp>0)dot(p,'#ff4242');for(let s of sites)dot(s.door,'#ec83c7',4);for(let u of police)if(u.p.g.visible)dot(u.p,'#3fbafa',4);if(dest)dot(dest,'#ffcd38',7);q.restore();q.fillStyle='white';q.beginPath();q.moveTo(120,109);q.lineTo(127,128);q.lineTo(120,124);q.lineTo(113,128);q.fill()}
+dot(shop,'#56fabe',6);for(let v of cars)dot(v,v.kind==='cop'?'#3385ff':'#dae2ec',v.kind==='cop'?6:2);for(let p of foes)if(p.hp>0)dot(p,'#ff4242');for(let s of sites)dot(s.door,s.bank?'#ffce52':'#ec83c7',s.bank?6:4);for(let u of police)if(u.p.g.visible)dot(u.p,'#3fbafa',4);if(dest)dot(dest,'#ffcd38',7);q.restore();q.fillStyle='white';q.beginPath();q.moveTo(120,109);q.lineTo(127,128);q.lineTo(120,124);q.lineTo(113,128);q.fill()}
 let follow=new T.Vector3,dayColor=new T.Color(0x9ccce2),dark=new T.Color(0x14243f)
 function environment(){
 green.color.set(sin(t*.72)>0?0x183630:0x18ff92);stop.color.set(sin(t*.72)>0?0xf53e40:0x381e23)
@@ -493,10 +508,13 @@ if(mode==='rating')return
 if(mode==='intro'||mode==='cut'){if(mode==='intro'&&score&&ac.state==='running')ct=max(ct,ac.currentTime-score.zero);else ct+=dt;if(mode==='intro')introFrame();else if(ct>=cutLen&&(!window.speechSynthesis?.speaking||ct>cutLen+4))skipScene()}
 if(mode==='arrest')transport();if(mode==='movie'){filmTime+=dt;if(filmTime>11)resume()}
 if(mode==='play'){clock+=dt;simulate();if(frames%3===0&&mode==='play')hud()}
+if(mode==='puzzle'){let left=heist.until-performance.now();$('remaining').innerText=Math.max(0,left/1000).toFixed(1);if(left<=0)bankAlarm(false)}
 if(mode==='safe'){dial=.5+.485*sin(t*3.1);$('needle').style.left=dial*100+'%'}
 for(let p of people){p.g.visible=p.name==='Police'?p.g.visible:p!==hero||!ride||mode==='cut';if(p!==hero&&(dist(p,hero)>62||p.name==='Resident'&&(!p.started||inside)))p.g.visible=false;if(p.g.visible){if(p.vendor&&dist(p,hero)<17){p.a=ang(p,hero);p.gesture=t<subTime&&business()===p.vendor}p.pace+=dt*p.walk*2.7;pose(p);if(p!==hero&&p.name!=='Police'&&dist(p,hero)>62)p.g.visible=false}}
 for(let i=fx.length-1;i>=0;i--){let f=fx[i];f.life-=dt;if(f.life<=0){scene.remove(f.g);fx.splice(i,1)}else if(!f.pool){let p=f.g.position;p.x+=f.dx*dt;p.z+=f.dz*dt;p.y+=(f.dy-=dt*12)*dt}}
 if(t>subTime)$('sub').innerText='';if(t>msgTime)$('toast').innerText='';flash=max(0,flash-dt);shock=max(0,shock-dt);$('red').style.opacity=cfg.blood?flash:0
+if(lootBag.parent!==hero.body)hero.body.add(lootBag)
+lootBag.visible=!!heist?.loot&&!ride
 animatePets();drawStreet();sound();environment();camera();renderer.render(scene,cam)}
 let custody=null,inside=false,job=0,grab=0,pin=null,focus=null,selected=null,gunType=0,hunger=100,talkAt=0,painAt=0,staff=[],nextSpawn=0,tip='',wardrobe=[0x202849,0xf2e5cf,0x087a54],uniform=0xe87332
 const guns=['Pistol','Carbine','Shotgun']
@@ -506,7 +524,7 @@ function dress(p,color){
  if(!p.fabric){p.fabric=[];p.body.traverse(m=>{if(m.material===mat(coats[p.name]))p.fabric.push(m)})}
  for(let m of p.fabric)m.material=mat(color||coats[p.name])
 }
-function populate(){
+function populate(){heist=null;for(let s of sites)if(s.bank)s.wheel.rotation.z=0;
  inside=false;custody=null;pin=null;grab=0;staff=[];selected=null;gunType=0;hero.cuffed=false;hero.tool='';hunger=save.food??100;dress(hero,save.style)
  for(let s of sites){
   let [,,,,,name]=catalog[s.id],p=human(name,s.x-8,s.z-4.5);p.a=pi;p.vendor=s;s.clerk=p;s.greet=0
@@ -587,11 +605,11 @@ function law(){
  }
  grab=close?grab+dt:0
  if(grab>1.2&&!dead){
- if(heat<3){let fine=heat*20,paid=min(cash,fine);cash-=paid;save.due=(save.due||0)+fine-paid;wallet();clearHeat();notify('Citation ₥'+fine+(save.due?' · owed ₥'+save.due:''));say('Police|Ticket issued. Stay out of trouble.');return}
+ if(heat<3){let seized=!!heist?.loot;heist=null;let fine=heat*20,paid=min(cash,fine);cash-=paid;save.due=(save.due||0)+fine-paid;wallet();clearHeat();notify((seized?'Bag seized · ':'')+'Citation ₥'+fine+(save.due?' · owed ₥'+save.due:''));say('Police|Ticket issued. Stay out of trouble.');return}
  if(ride)exitCar()
  let u=close
  if(u.v.stolen){let v=cars.find(c=>c.kind==='cop'&&!c.stolen&&dist(c,hero)<25);if(!v){nextSpawn=0;police=police.filter(k=>k!==u);scene.remove(u.p.g);people.splice(people.indexOf(u.p),1);dispatch();grab=0;return}u=police.find(k=>k.v===v)}
- custody={u,time:0,escort:close.p};hero.cuffed=true;hero.tool='';hero.walk=0;hero.down=0;hero.attack=0;marker.visible=false;showPage('arrest');$('film').hidden=false;notify('UNDER ARREST · '+heat+' ★');say('Police|You’re under arrest. Hands behind your back.');tone(1600,.18);return
+ heist=null;custody={u,time:0,escort:close.p};hero.cuffed=true;hero.tool='';hero.walk=0;hero.down=0;hero.attack=0;marker.visible=false;showPage('arrest');$('film').hidden=false;notify('UNDER ARREST · '+heat+' ★');say('Police|You’re under arrest. Hands behind your back.');tone(1600,.18);return
  }
  cool=seen?0:cool+dt;if(cool>8){cool=0;if(--heat===0)clearHeat()}
 }
@@ -623,9 +641,9 @@ let parcel=false,delivery=null
 function nearest(list){return list.slice().sort((a,b)=>dist(a,hero)-dist(b,hero))[0]}
 function routeTo(i){pin=sites[i];resume();notify('GPS · '+pin.name)}
 function guide(){if(mode!=='play'&&mode!=='pause'&&mode!=='closet')return;
- let html=button('Back to street','resume()','gold')+'<b>₥'+cash+(save.due?' · Fines due ₥'+save.due:'')+'</b><h2>City guide</h2><p>'+instructions()+'</p><p>HP starts at 100. Attacks and crashes damage your vest first and reduce HP. Food drains as you travel. At zero you lose health down to 10. Eat, rest at an inn or visit a medic. Blue = armor. ★–★★ = fine of ₥20 per star. ★★★ and up = cuffs, transport and four prison duties. Unpaid fines come out of your next earnings. Keep moving to escape. Hide for 8 seconds per star or repaint your car.</p><p>Tap a place for GPS. Follow the gold marker to the entrance. Walk inside and tap USE. Approach a pedestrian to talk. CAR takes the nearest vehicle. A patrol car must be empty. BAT switches melee. Choose a firearm below.</p>'+button('Resume','resume()','gold')
+ let html=button('Back to street','resume()','gold')+(!inside?button('Banks','bankList()'):'')+'<b>₥'+cash+(save.due?' · Fines due ₥'+save.due:'')+'</b><h2>City guide</h2><p>'+instructions()+'</p><p>HP starts at 100. Attacks and crashes damage your vest first and reduce HP. Food drains as you travel. At zero you lose health down to 10. Eat, rest at an inn or visit a medic. Blue = armor. ★–★★ = fine of ₥20 per star. ★★★ and up = cuffs, transport and four prison duties. Unpaid fines come out of your next earnings. Keep moving to escape. Hide for 8 seconds per star or repaint your car.</p><p>Tap a place for GPS. Follow the gold marker to the entrance. Walk inside and tap USE. Approach a pedestrian to talk. CAR takes the nearest vehicle. A patrol car must be empty. BAT switches melee. Choose a firearm below.</p>'+button('Resume','resume()','gold')
  if(!inside){html+=(delivery?button('Delivery','routeTo('+sites.indexOf(delivery)+')'):'')+button('Story route','pin=null;resume()')+button('Wardrobe','closet()')+save.guns.map(i=>button(guns[i],'gunType='+i+';resume()')).join('')+'<h2>Nearby</h2>'
- html+=catalog.map((a,i)=>nearest(sites.filter(s=>s.id===i))).sort((a,b)=>dist(hero,a)-dist(hero,b)).map(s=>button(s.name+' · '+Math.round(dist(hero,s.door))+' m','routeTo('+sites.indexOf(s)+')')).join('')+button('Back','resume()')}
+ html+=catalog.slice(0,18).map((a,i)=>nearest(sites.filter(s=>s.id===i))).sort((a,b)=>dist(hero,a)-dist(hero,b)).map(s=>button(s.name+' · '+Math.round(dist(hero,s.door))+' m','routeTo('+sites.indexOf(s)+')')).join('')+button('Back','resume()')}
  showPage('guide',html)
 }
 function closet(){showPage('closet','<h2>Wardrobe</h2>'+[0,...save.clothes].map(i=>button(i?catalog[i][0]:'Streetwear','wear('+i+')')).join('')+button('Back','guide()'))}
@@ -678,12 +696,63 @@ function deal(){
 }
 function business(){return sites.find(s=>abs(hero.x-s.x)<13.9&&abs(hero.z-s.z)<13)}
 function stranger(){return nearest(people.filter(p=>p.name==='Resident'&&p.hp>0&&dist(p,hero)<3.5))}
+let heist=null
+const lootBag=group(hero.body,0,.1,.25)
+mesh(lootBag,0x26373e,0,0,0,.62,.48,.33,ball)
+mesh(lootBag,0xecc366,0,0,.146,.26,.18,.04)
+for(let side of [-1,1])mesh(lootBag,0x1b2532,side*.17,.157,-.085,.06,.47,.165)
+lootBag.visible=false
+save.bankLocks??={}
+function bankList(){
+ if(inside)return
+ let cards=sites.filter(s=>s.bank).sort((a,b)=>dist(hero,a)-dist(hero,b)).map(s=>button(s.name+'　'+Math.round(dist(hero,s.door))+' m　·　₥'+s.prize+'　'+'★'.repeat(s.stars),'routeTo('+sites.indexOf(s)+')')).join('<br>')
+ showPage('banks','<b>PORT MERCER　 /　 SIDE JOBS</b><h2>Bank jobs</h2><p>Choose a bank for GPS. Walk in and tap USE near the vault. Match the symbols before time runs out. Escape the bank and lose the stars to keep the money.</p>'+cards+'<br>'+button('Back to street','resume()','gold'))
+}
+function bankVisit(s){
+ if(heist)return notify('Lose the police first')
+ if(heat)return notify('Lose your wanted stars first')
+ let seconds=Math.ceil(((save.bankLocks[s.name]||0)-Date.now())/1000)
+ if(seconds>0)return notify('Vault locked · '+seconds+' s')
+ pin=s
+ if(dist(hero,s.vault)>3.2){objective();notify('Follow the gold stripe to the round door · USE');return}
+ showPage('offer','<b>'+s.name+'　/　'+'★'.repeat(s.stars)+'</b><h2>Take ₥'+s.prize+'?</h2><p>Tap the shapes in the order shown. You have 12 seconds and two chances. An alarm sounds even if you fail. Get outside and lose the police before the money reaches your wallet.</p>'+button('Start heist','startBank()','gold')+button('Walk away','pin=null;resume()'))
+}
+const glyph=['◆','●','▲','✚']
+function startBank(){
+ if(mode!=='offer'||!pin?.bank)return
+ heist={s:pin,seq:Array.from({length:pin.stars+1},()=>Math.floor(r()*4)),i:0,errors:0,until:performance.now()+12000,loot:0}
+ showPage('puzzle','<style>#panel button{font-size:23px;padding:12px 16px}#pattern{font-size:24px;white-space:nowrap;letter-spacing:-.04em}</style><b>'+pin.name+'　/　<span id=remaining>12</span> s</b><h2 id=pattern></h2><p id=attempt>Tap in order from left to right</p>'+glyph.map((c,i)=>button(c,'pickShape('+i+')')).join('')+'<br>'+button('Abort','bankAlarm(false)'))
+ bankPattern()
+}
+function bankPattern(){$('pattern').innerHTML=heist.seq.map((n,i)=>'<span style="color:'+(i<heist.i?'#5cdbac':i===heist.i?'#ffcd57':'white')+'">'+glyph[n]+'</span>').join('　')}
+function pickShape(i){
+ if(mode!=='puzzle')return
+ let h=heist
+ if(performance.now()>=h.until)return bankAlarm(false)
+ if(h.seq[h.i]===i){tone(340+h.i*90);h.i++;if(h.i===h.seq.length)return bankAlarm(true)}
+ else{tone(95);if(++h.errors===2)return bankAlarm(false);$('attempt').innerText='One mistake left · follow the gold symbol'}
+ bankPattern()
+}
+function bankAlarm(win){
+ if(mode!=='puzzle')return
+ let h=heist,s=h.s
+ save.bankLocks[s.name]=Date.now()+(win?180000:30000);persist()
+ if(win){h.loot=s.prize;s.wheel.rotation.z=pi/8}else heist=null
+ pin=null;resume();wanted(win?s.stars:3);objective()
+ say('Dispatch|Alarm at '+s.name+'. All units respond.')
+ notify(win?'Bag ₥'+s.prize+' · Run outside!':'Alarm · Empty bag')
+}
+function settleBank(){
+ if(!heist?.loot||heat||dead||custody||inside||mode!=='play'||dist(hero,heist.s)<19)return
+ let n=heist.loot;heist=null;cash+=n;wallet();tone(860,.72);notify('Escaped · +₥'+n);objective()
+}
 function localUse(){
  if(inside){prisonUse();return true}
+ if(heist){notify('Escape with the bag first');return true}
  if(ride)return false
  if(target&&dist(hero,target)<=5&&!pin)return false
  let s=business(),p=stranger()
- if(s){if(s.clerk.hp<=0)notify('Closed');else shopMenu(s);return true}
+ if(s){if(s.bank){bankVisit(s);return true}if(s.clerk.hp<=0)notify('Closed');else shopMenu(s);return true}
  if(p){chat(p);return true}
  if(free){guide();return true}
  return false
@@ -728,7 +797,10 @@ const hints={
  truck:'Return to the armored truck. Tap CAR and drive the truck to the delivery point.',
  choice:'Go to the pier on foot. Tap USE and choose who gets the final ride.'}
 function helpText(){return inside?'Follow each marker. Tap USE within 3 m to finish a duty. The fourth duty releases you.':free?'Free ride. Choose a destination or talk to someone with USE.':hints[task]||''}
-function gps(){return inside?point(jobs[job][1],jobs[job][2]):pin?pin.door:target}
+function gps(){
+ if(heist?.loot)return business()===heist.s?heist.s.door:null
+ if(pin?.bank&&business()===pin&&!inside)return pin.vault
+ return inside?point(jobs[job][1],jobs[job][2]):pin?pin.door:target}
 function objective(){
  let dest=gps(),s=business(),p=!ride&&stranger()
  marker.visible=!!dest;if(dest)marker.position.set(dest.x,0,dest.z)
@@ -737,6 +809,8 @@ function objective(){
  if(dest)line+=' · '+Math.round(dist(hero,dest))+' m'
  if(!inside&&s&&!ride)line=s.name+' · USE to visit'
  else if(!inside&&p&&!ride&&!target)line=roles[p.role][0]+' · USE to talk'
+ if(s?.bank&&!ride&&!inside)line=dist(hero,s.vault)<3.2?'USE · Bank job ₥'+s.prize:'Round vault door · follow the gold stripe'
+ if(heist?.loot)line='Bag ₥'+heist.loot+' · '+(dist(hero,heist.s)<19?'Get outside':heat?'Lose the police':'Leave the block')
  if(heat)title=heat<3?'★ FINE ₥'+20*heat:'ARREST RISK · RUN'
  if(grab>0)line=(heat<3?'Fine in ':'Cuffs in ')+Math.ceil((1.2-grab)*10)/10+' s · move to escape'
  $('goal').innerHTML=title+'<br><span style="color:white">'+line+'</span>'
@@ -967,3 +1041,4 @@ function animatePets(){
 
 requestAnimationFrame(frame)
 </script></html>
+
