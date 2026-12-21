@@ -183,7 +183,7 @@ g.position.set(x,.1,z);let p={g,body,head,arms,legs,stain,weapon,bat,knife,name,
 function pose(p){let {g,body,head,arms,legs}=p,low=p===heroRef&&held.c,fall=p.hp<=0?1:clamp(p.down*2,0,1),swing=sin(p.pace)*min(1,p.walk*.35)
 g.position.set(p.x,.1+(p.y||0),p.z);g.rotation.y=-p.a;body.position.y=.94-.68*fall-(low?.26:0)+abs(swing)*.05;body.rotation.x=fall*1.48-p.hit*.8-(low?.35:0);body.rotation.z=swing*.05;head.rotation.y=sin(t*2)*.22
 for(let i=0;i<2;i++){let s=i?1:-1;legs[i].rotation.x=s*swing*.72+(low?.76:0);arms[i].rotation.x=i&&(p.attack>0||p.gesture)?1.45+sin(t*9)*.18:-s*swing*.58;arms[i].rotation.z=s*.1}
-if(p.cuffs){p.cuffs.visible=!!p.cuffed;if(p.cuffed)for(let i=0;i<2;i++){arms[i].rotation.x=-.58;arms[i].rotation.z=i?-.18:.18}}
+if(p.senior){body.rotation.x-=.1;if(p.cane)arms[1].rotation.x=.12+sin(p.pace)*.115}if(p.cuffs){p.cuffs.visible=!!p.cuffed;if(p.cuffed)for(let i=0;i<2;i++){arms[i].rotation.x=-.58;arms[i].rotation.z=i?-.18:.18}}
 p.stain.visible=cfg.blood&&p.hp<95;p.bat.visible=p.tool==='bat';p.knife.visible=p.tool==='knife';p.weapon.visible=p.tool==='gun';if(p===heroRef&&p.weapon.visible){p.weapon.scale.y=[.32,.68,.85][gunType];p.weapon.position.y=[-.73,-.84,-.91][gunType]}p.hit=max(0,p.hit-dt);p.down=max(0,p.down-dt);p.attack=max(0,p.attack-dt);p.cd-=dt}
 let held={},heroRef=null,hero=human('Mark',0,8);heroRef=hero
 function car(x,z,a,c,kind='traffic'){
@@ -204,7 +204,7 @@ let shop=point(-72,45)
 function resetTown(){
 for(let p of [...people,...cars,...items,...fx])if(p!==hero)scene.remove(p.g)
 people=[hero];cars=[];items=[];fx=[];ride=null;hero.g.visible=true
-for(let i=0;i<24;i++){let k=i%5*48-96,b=Math.floor(i/5)*48-96;let p=human('Resident',k+7,b+13);p.lane=k+7;p.a=i%2?pi:0
+for(let i=0;i<24;i++){let k=i%5*48-96,b=Math.floor(i/5)*48-96;
 if(i<15)car(...(i%2?[k+2,b+12,0]:[b+12,k+2,pi/2]),palette[i%5])
 let g=group(),type=i%3;mesh(g,[0xd14954,0x5877ac,0x42ad78][type],0,0,0,.85,.58,.45);mesh(g,0xffffff,0,0,0,.55,.13,.48);if(!type)mesh(g,0xffffff,0,0,0,.14,.42,.48);g.position.set(k-5,.7,b+8);items.push({g,x:k-5,z:b+8,type})}
 car(4,4,0,0xbb342c,'park');car(-44,52,pi,0x559ea5,'park');car(92,-42,0,0xe29d3e,'park')
@@ -308,7 +308,7 @@ if((active||mode==='menu')&&t>beat&&(!ride||radio)){let fast=ride&&radio===2||t<
 function silent(){window.speechSynthesis?.cancel();$('sub').innerHTML='';subTime=0}
 function say(line){silent();let [name,words]=line.split('|');if(cfg.clean)words=words.replace(/\b(fuck\w*|shit\w*|bastards?|damn|hell|ass)\b/gi,'…')
 if(cfg.subs){$('sub').style.fontSize=cfg.size+'px';$('sub').innerHTML='<b>'+name.toUpperCase()+'</b>  '+words;subTime=t+max(2.4,words.length*.059)}
-if(window.speechSynthesis&&cfg.voice){let u=new SpeechSynthesisUtterance(words),v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));u.lang='en-US';let [pitch,rate,i]=({Mark:[1,1,0],Frank:[.68,.88,1],Lamar:[1.2,1.16,2],Eric:[1.12,1.24,3],Vera:[1.32,.94,4]})[name]||[.93,1,0];let female=/^(Vera|Aya|Lia|Iris|Marie|Zoe|Lea|Ana|Elle|Rita|Mia)$/.test(name),pool=v.filter(x=>female?/Samantha|Karen|Victoria|female|Fiona|Ava|Serena/i.test(x.name):/Daniel|Alex|Tom|Aaron|Arthur|Fred|Oliver|Gordon|Reed|Ralph|Evan|James|Nathan|Matthew|Ryan|Guy|David|\bMale\b/i.test(x.name))
+if(window.speechSynthesis&&cfg.voice){let u=new SpeechSynthesisUtterance(words),v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));u.lang='en-US';let [pitch,rate,i]=({Mark:[1,1,0],Frank:[.68,.88,1],Lamar:[1.2,1.16,2],Eric:[1.12,1.24,3],Vera:[1.32,.94,4]})[name]||[.93,1,0];let female=sidewalkFaces.some(f=>f[0]===name)||/^(Vera|Aya|Lia|Iris|Marie|Zoe|Lea|Ana|Elle|Rita|Mia)$/.test(name),pool=v.filter(x=>female?/Samantha|Karen|Victoria|female|Fiona|Ava|Serena/i.test(x.name):/Daniel|Alex|Tom|Aaron|Arthur|Fred|Oliver|Gordon|Reed|Ralph|Evan|James|Nathan|Matthew|Ryan|Guy|David|\bMale\b/i.test(x.name))
 if(pool.length)u.voice=pool[i%pool.length];else if(v.length)u.voice=v.find(x=>x.default)||v[0]
 u.pitch=female?1.03:clamp(pitch*(pool.length?.9:.73),.58,1.06);u.rate=rate;u.volume=cfg.voice;speechSynthesis.speak(u)}}
 function notify(s){$('toast').innerText=s;msgTime=t+2.25}
@@ -330,7 +330,7 @@ function begin(n){audio();parcel=false;delivery=null;missionRide=null;nextSpawn=
 if(n===1)car(20,92,0,0x457568,"park");if(n===0){proDriver=human('Driver',0,1);proDriver.a=pi;car(3,1,0,0x354854,'sedan')}
 if(n===7)car(48,72,0,0x647585,'truck')
 if(n===10)car(184,3,-pi/2,0xaa3333,'park')
-if(free){resume();return}cut(story[n][1],setup)}
+refreshCrowd();if(free){resume();return}cut(story[n][1],setup)}
 function cut(line,fn){showPage('cut');after=fn;ct=0;cutLine=line;cutLen=max(3.2,line.length*.065);let name=line.split('|')[0];if(name===hero.name)name=level===0?'Driver':level===3?'Eric':level===11?'Vera':hero.name==='Frank'?'Mark':'Frank'
 partner=human(name,hero.x+1.35,hero.z-.8);partner.a=ang(partner,hero);hero.a=ang(hero,partner);hero.g.visible=true;if(ride)ride.g.visible=false;hero.gesture=line.startsWith(hero.name);partner.gesture=!hero.gesture;hero.tool='';say(line)}
 function skipScene(){if(mode==='movie'){resume();return}audio();endScore();if(mode==='cut'){scene.remove(partner.g);people.splice(people.indexOf(partner),1);hero.gesture=false;hero.g.visible=!ride;if(ride)ride.g.visible=true;partner=null;after()}else{$('intro').innerHTML='';menu()}}
@@ -397,7 +397,7 @@ if(!ride&&dist(v,hero)<1.5&&v.v&&!hero.down&&hero.y<.4){hurt(31);move(hero,a,2)}
 function chase(p,speed,b){let a=ang(p,hero);p.a=a;if(move(p,a,speed*dt,b))return;let turn=p.side||1;for(let q of [.65,1.3,1.75,2.4])if(move(p,a+turn*q,speed*dt,b)){p.a=a+turn*q;return}p.side=-turn}
 function enemy(p){if(p.hp<=0||p.down)return;let d=dist(p,hero);p.a=ang(p,hero);p.tool='gun';p.walk=0;if(d>9){chase(p,3,.34);p.walk=3}
 if(d<25&&p.cd<0&&clear(p,hero)){p.attack=.34;p.cd=1.65+r();bang();if(r()<.73)hurt(ride?4:8)}}
-function simulate(){tickLife();
+function simulate(){if(!inside)refreshCrowd();tickLife();
 if(dead>0){dead-=dt;if(dead<=0)showPage('failed','<h2>Down on the street</h2>'+button('Retry','begin(level)','gold')+button('Menu','menu()'));return}
 let f=(held.w?1:0)-(held.s?1:0)-joyY,s=(held.d?1:0)-(held.a?1:0)+joyX
 if(ride)drive(ride,clamp(f,-1,1),clamp(s,-1,1))
@@ -419,8 +419,7 @@ if(heat){law();if(mode!=='play')return}
 
 for(let v of cars){if(v.kind==='traffic'&&!v.stolen)traffic(v);sync(v)}
 for(let p of people){if(p===hero||p.hp<=0||p.down||dist(p,hero)>86)continue
-if(p.name==='Resident'){p.fear-=dt;p.walk=p.fear>0?5:1.15;if(p.fear>0)p.a=ang(hero,p);else if(abs(p.x-p.lane)>.3)p.a=ang(p,point(p.lane,p.z));else p.a=cos(p.a)>0?0:pi
-if(abs(p.z)>(p.outskirts?562:111)||!move(p,p.a,p.walk*dt))p.a+=pi;if(abs(p.z)>(p.outskirts?562:111))p.z=clamp(p.z,p.outskirts?-561:-110.9,p.outskirts?561:110.9)}
+if(p.name==='Resident'&&p.started)walkLocal(p)
 if(p.patrol){p.x=-24+p.patrol*(5+sin(t)*4);p.a=pi;p.walk=2;if(task==='sneak'&&dist(p,hero)<(held.c?1.3:5)){place(-24,7);notify('Spotted • crouch and approach from the side')}}
 if(!inside&&foes.includes(p)&&dist(hero,p)<75)enemy(p)}
 for(let item of items){item.g.rotation.y+=dt;if(item.g.visible&&dist(hero,item)<1.8){if(item.type===0){hero.hp=100;armor=60}else if(item.type===1)ammo+=30;else {cash+=100;wallet()};item.g.visible=false;tone(650)}}
@@ -495,10 +494,10 @@ if(mode==='intro'||mode==='cut'){if(mode==='intro'&&score&&ac.state==='running')
 if(mode==='arrest')transport();if(mode==='movie'){filmTime+=dt;if(filmTime>11)resume()}
 if(mode==='play'){clock+=dt;simulate();if(frames%3===0&&mode==='play')hud()}
 if(mode==='safe'){dial=.5+.485*sin(t*3.1);$('needle').style.left=dial*100+'%'}
-for(let p of people){p.g.visible=p.name==='Police'?p.g.visible:p!==hero||!ride||mode==='cut';if(p!==hero&&dist(p,hero)>62)p.g.visible=false;if(p.g.visible){if(p.vendor&&dist(p,hero)<17){p.a=ang(p,hero);p.gesture=t<subTime&&business()===p.vendor}p.pace+=dt*p.walk*2.7;pose(p);if(p!==hero&&p.name!=='Police'&&dist(p,hero)>62)p.g.visible=false}}
+for(let p of people){p.g.visible=p.name==='Police'?p.g.visible:p!==hero||!ride||mode==='cut';if(p!==hero&&(dist(p,hero)>62||p.name==='Resident'&&(!p.started||inside)))p.g.visible=false;if(p.g.visible){if(p.vendor&&dist(p,hero)<17){p.a=ang(p,hero);p.gesture=t<subTime&&business()===p.vendor}p.pace+=dt*p.walk*2.7;pose(p);if(p!==hero&&p.name!=='Police'&&dist(p,hero)>62)p.g.visible=false}}
 for(let i=fx.length-1;i>=0;i--){let f=fx[i];f.life-=dt;if(f.life<=0){scene.remove(f.g);fx.splice(i,1)}else if(!f.pool){let p=f.g.position;p.x+=f.dx*dt;p.z+=f.dz*dt;p.y+=(f.dy-=dt*12)*dt}}
 if(t>subTime)$('sub').innerText='';if(t>msgTime)$('toast').innerText='';flash=max(0,flash-dt);shock=max(0,shock-dt);$('red').style.opacity=cfg.blood?flash:0
-sound();environment();camera();renderer.render(scene,cam)}
+animatePets();drawStreet();sound();environment();camera();renderer.render(scene,cam)}
 let custody=null,inside=false,job=0,grab=0,pin=null,focus=null,selected=null,gunType=0,hunger=100,talkAt=0,painAt=0,staff=[],nextSpawn=0,tip='',wardrobe=[0x202849,0xf2e5cf,0x087a54],uniform=0xe87332
 const guns=['Pistol','Carbine','Shotgun']
 save.clothes??=[];save.guns??=[0];save.owned??=[];if(!save.wallet){save.cash+=65;save.wallet=true;persist()}
@@ -517,11 +516,11 @@ function populate(){
  }
  for(let i=0;i<32;i++){
  let k=i%8*144-480,z=Math.floor(i/8)*288-432
- let p=human('Resident',k+7,z+20);p.lane=k+7;p.outskirts=true
+ 
  car(k+3,z+13,0,palette[i%5],'park')
  if(i%2===0)car(k-2,z+20,0,palette[(i+2)%5],'traffic').longRoute=true
  }
- people.filter(p=>p.name==='Resident').forEach((p,i)=>{p.role=i%6})
+ buildCrowd()
 }
 function wanted(n){
  if(inside||custody)return
@@ -668,7 +667,7 @@ let clubUntil=0,filmTime=0
 function movie(){showPage('movie');filmTime=0;$('film').hidden=false;$('skip').hidden=false;$('skip').innerText='Leave cinema';say('Narrator|When the lights went out, only one driver knew the way home.')}
 function chat(p){
  selected=p;let [name,text,action]=roles[p.role]
- showPage('chat','<b>'+name+' / PORT MERCER</b><h2>'+text+'</h2>'+button(action,'deal()','gold')+(p.empty?'':button('Steal wallet','steal()'))+button('Leave','resume()'));say(name+'|'+text)
+ showPage('chat','<b>'+p.first+' · '+name+' / PORT MERCER</b><h2>'+text+'</h2>'+button(action,'deal()','gold')+(p.empty?'':button('Steal wallet','steal()'))+button('Leave','resume()'));say(p.first+'|'+text)
 }
 function steal(){if(selected.empty)return;selected.empty=true;let n=12+Math.floor(r()*53);cash+=n;wallet();selected.fear=6;resume();wanted(1);notify('Wallet +₥'+n);say('Resident|My wallet! Police!')}
 function deal(){
@@ -694,7 +693,7 @@ function tickLife(){
  if(t>talkAt&&!inside&&!ride&&!heat&&t>subTime){
  let s=business(),p=stranger()
  if(s&&!s.greet&&s.clerk.hp>0){s.greet=1;say(catalog[s.id][5]+'|'+catalog[s.id][6]);talkAt=t+8}
- else if(p&&!p.met&&p.fear<=0){p.met=true;say(roles[p.role][0]+'|'+roles[p.role][1]);talkAt=t+12}
+ else if(p&&!p.met&&p.fear<=0){p.met=true;say(p.first+'|'+roles[p.role][1]);talkAt=t+12}
  }
  if(ride){ride.fuel=max(0,(ride.fuel??100)-abs(ride.v)*dt*.025)}
  if(frames%120===0)wallet()
@@ -743,6 +742,228 @@ function objective(){
  $('goal').innerHTML=title+'<br><span style="color:white">'+line+'</span>'
 }
 
+
+// Neighbourhood simulation. Keep the same people when turning the camera.
+let locals=[],pets=[],crowdOrigin=null,cycle=0
+const sidewalkFaces=[
+ ['Mei','Kenji',0xe8b58c],['Amara','Andre',0x673c2d],['Sofia','Luca',0xe4aa83],
+ ['Hana','Min',0xe9bf99],['Nia','Isaac',0x975738],['Aisha','Dev',0xae714c],
+ ['Lena','Owen',0xf3c4a5],['June','Lee',0xd39b70],['Olivia','Zach',0xf0b799],
+ ['Anya','Finn',0xf5c9b0],['Maya','Luis',0xc58b66],['Grace','Malik',0x522f27]]
+const streetColors=[0xf9bd38,0x245672,0xe55743,0x76b8b2,0xa3375e,0x5c6e43,0xf2e5c4,0x5652a1,0x17865f,0x202c42,0xba7644,0xc0588e]
+const crowdBatches=new Map()
+for(const geo of [ball,cube,tube]){
+ let batch=new T.InstancedMesh(geo===ball?new T.SphereGeometry(.5,8,6):geo,new T.MeshLambertMaterial(),2900)
+ batch.frustumCulled=false;batch.count=0;batch.instanceMatrix.setUsage(T.DynamicDrawUsage);batch.receiveShadow=true
+ scene.add(batch);crowdBatches.set(geo,batch)
+}
+function batchFigure(g){
+ g.updateMatrixWorld(true)
+ g.traverseVisible(m=>{
+  if(!m.isMesh)return
+  const b=crowdBatches.get(m.geometry)
+  if(!b)return
+  let i=b.count++;b.setMatrixAt(i,m.matrixWorld);b.setColorAt(i,m.material.color)
+ })
+}
+function drawStreet(){
+ for(let b of crowdBatches.values())b.count=0
+ if(!inside&&mode!=='intro'){
+  for(let p of locals)if(p.g.visible)batchFigure(p.g)
+  for(let pet of pets)if(dist(pet,hero)<54)batchFigure(pet.g)
+ }
+ for(let b of crowdBatches.values()){b.instanceMatrix.needsUpdate=true;if(b.instanceColor)b.instanceColor.needsUpdate=true}
+}
+function stylePerson(p,i){
+ let woman=i%2===0,senior=(i%9===1||i%9===6),profile=sidewalkFaces[(i*5+Math.floor(i/12))%12]
+ let skin=profile[2],hair=senior?(i%2?0xa9a5a2:0xe6dbce):[0x201317,0x402521,0x1e1a20,0x864830,0xd4a155,0x301c13][(i*7+Math.floor(i/6))%6]
+ let outfit=(i*3+Math.floor(i/9))%11,coat=streetColors[(i*7+Math.floor(i/5))%12],accent=streetColors[(i+3)%12],trousers=[0x304660,0x34283a,0x252731,0xb19c79,0x465577,0xf0dbaf][(i+outfit)%6]
+ let {body,head,g}=p
+ p.first=profile[woman?0:1];p.woman=woman;p.senior=senior;p.role=(i+Math.floor(i/6))%6
+ p.stride=senior?.79+r()*.21:outfit===8?2.45:1.04+r()*.53
+ let height=(woman?.93:1)+(i%5)*.021-(senior?.065:0),width=.87+(i%7)*.043
+ g.scale.set(width,height,width)
+ g.traverse(m=>{
+  if(!m.isMesh)return
+  if(m.material===mat(0xce916e))m.material=mat(skin)
+  else if(palette.some(c=>m.material===mat(c)))m.material=mat(coat)
+  else if([0x263344,0x243241,0x222539].some(c=>m.material===mat(c)))m.material=mat(trousers)
+  else if(m.material===mat(0x151b26))m.material=mat(i%3?0x28212a:0xf2e8d4)
+ })
+ head.children[1].material=mat(hair)
+ let faceWidth=.93+(i%4)*.044
+ head.scale.set(faceWidth,1.08-(i%5)*.043,.97+i%3*.033)
+ for(let eye of [head.children[3],head.children[4]]){eye.scale.x=.034+i%4*.004;eye.scale.y=.016+i%3*.004}
+ mesh(head,0x874c46,0,-.083,-.155,.081,.017,.024,ball)
+ for(let j of [-1,1]){mesh(head,skin,j*.155,-.008,.01,.054,.084,.056,ball);mesh(head,hair,j*.067,.066,-.153,.076,.013,.012)}
+ if(woman){
+  mesh(head,hair,0,-.017,.108,.397,.54,.26,ball)
+  if(i%3===0)mesh(head,hair,0,.2,.17,.22,.21,.23,ball)
+  else if(i%3===1)mesh(head,hair,0,-.147,.235,.16,.51,.19,ball)
+  else for(let j of [-1,1])mesh(head,hair,j*.158,-.044,.012,.09,.38,.26,ball)
+  if(i%4===0)mesh(body,trousers,0,-.132,0,.52,.33,.417,tube)
+ }else if(!senior&&i%3===0)mesh(head,hair,0,-.133,-.055,.287,.15,.217,ball)
+ if(i%7===2)for(let k=0;k<8;k++)mesh(head,hair,.132*cos(k*pi/4),.15,.135*sin(k*pi/4),.18,.18,.18,ball)
+ if(senior||outfit===4){
+  for(let j of [-1,1])mesh(head,0x293140,j*.078,.025,-.171,.122,.069,.023,ball)
+  mesh(head,0x41414a,0,.036,-.174,.075,.015,.022)
+ }
+ if(senior){
+  mesh(body,coat,0,.09,0,.56,.63,.417,ball)
+  mesh(body,accent,0,.45,0,.523,.118,.41,ball)
+  if(!woman){mesh(p.arms[1],0x7d4725,0,-.956,-.108,.04,.755,.04,tube);p.cane=true}
+ }else if(outfit===0||outfit===6){
+  mesh(head,accent,0,.157,.02,.405,.21,.398,ball);mesh(head,accent,0,.108,-.163,.353,.039,.266,ball)
+  mesh(body,0x262b3a,0,.228,.2,.398,.475,.235,ball);mesh(body,accent,0,.178,.296,.302,.183,.09,ball)
+ }else if(outfit===2||outfit===9){
+  mesh(body,coat,0,.03,0,.55,.72,.414,tube);mesh(body,0xffe7c2,0,.21,-.205,.108,.45,.04)
+  mesh(body,trousers,0,.045,0,.568,.058,.434,tube)
+ }else if(outfit===7||outfit===3){
+  mesh(head,accent,0,.169,0,.401,.249,.411,ball);mesh(head,accent,0,.114,0,.423,.076,.426,tube)
+  mesh(body,accent,0,.44,0,.51,.13,.43,ball);mesh(body,accent,.072,.297,-.165,.124,.34,.071)
+ }else if(outfit===8){
+  for(let j of [-1,1])mesh(p.legs[j===1?1:0],0xf7edd9,j*.101,-.203,0,.021,.34,.065)
+  mesh(head,0xf0efe3,0,.117,0,.412,.055,.404,tube)
+ }else{
+  mesh(body,0x392c28,0,.21,-.186,.042,.65,.031).rotation.z=.76
+  mesh(body,accent,.219,-.008,-.15,.232,.235,.13)
+ }
+ if(i%8===5){mesh(p.arms[0],0xe9b880,0,-.82,-.091,.28,.32,.2);mesh(p.arms[0],0x604533,0,-.66,-.09,.135,.13,.05)}
+ mesh(g,0x24242c,0,.017,0,.653,.019,.48,ball)
+}
+function animal(i){
+ let cat=i%3===0||i===5,fur=[0xdf9151,0x805034,0xe6c693,0x656373,0x303036,0xe9ddc9,0x35313a,0xcb7941,0xa37954,0x997e70][i],g=new T.Group,legs=[]
+ let size=cat?.64:i%2?.91:1.16;g.scale.setScalar(size)
+ let trunk=group(g,0,.432),head=group(trunk,0,.16,-.362),tail=group(trunk,0,.056,.346)
+ mesh(trunk,fur,0,0,0,.344,.371,.842,ball);mesh(trunk,0xf1dfc1,0,-.014,-.235,.322,.34,.399,ball)
+ mesh(head,fur,0,.028,0,.33,.323,.32,ball)
+ mesh(head,0xf4debb,0,-.034,-.14,.216,.16,cat?.101:.23,ball)
+ mesh(head,0x191b22,0,-.011,cat?-.196:-.248,.079,.055,.068,ball)
+ if(!cat)mesh(head,0xe93f33,0,-.119,.04,.348,.061,.284,tube)
+ for(let s of [-1,1]){
+  mesh(head,0x151921,s*.07,.062,-.141,.041,.046,.039,ball)
+  let ear=mesh(head,fur,s*.13,cat?.155:.005,.011,.106,cat?.158:.24,.137,cat?cube:ball);ear.rotation.z=-s*(cat?.58:.27)
+  for(let z of [-.24,.24]){let l=group(trunk,s*.116,-.061,z);legs.push(l);mesh(l,fur,0,-.157,0,.084,.326,.095,tube);mesh(l,0xf1e3cc,0,-.309,-.014,.102,.087,.156,ball)}
+ }
+ mesh(tail,fur,0,.191,0,.065,.477,.064,ball);mesh(tail,cat?fur:0xf4debb,0,.403,.043,.063,.151,.062,ball).rotation.x=.64
+ mesh(g,0x272732,0,.012,0,.42,.019,.86,ball)
+ return {g,cat,trunk,head,tail,legs,i,x:0,z:0,a:0,pace:0,stop:0}
+}
+function buildCrowd(){
+ locals=[];pets=[];crowdOrigin=null;cycle=0
+ for(let i=0;i<64;i++){let p=human('Resident',0,0);scene.remove(p.g);stylePerson(p,i);locals.push(p)}
+ for(let i=0;i<10;i++)pets.push(animal(i))
+}
+function newLane(p,initial,i){
+ let best,score=-Infinity
+ for(let trial=0;trial<54;trial++){
+  let along=(i+trial)%2===0,side=trial%4<2?1:-1
+  let center=along?hero.x:hero.z,offset=along?hero.z:hero.x
+  let lane=Math.round(center/48)*48+side*(6.28+r()*1.34)+(trial>=25?(r()<.5?48:-48):0)
+  let q=initial&&i<12?offset+(trial%3?1:-1)*(2+r()*22):offset+r()*106-53
+  let v=along?point(lane,q):point(q,lane),d=dist(v,hero)
+  if(d<(initial?4:27)||d>57||blocked(v,.45)||dist(v,jail)<18||cars.some(c=>dist(c,v)<2.1))continue
+  let gap=12
+  for(let other of locals)if(other!==p&&other.started)gap=min(gap,dist(other,v))
+  if(gap<1.6)continue
+  let value=min(7,gap)-d*.068
+  if(value>score){best={...v,along,lane};score=value}
+  if(gap>6)break
+ }
+ if(!best)return
+ Object.assign(p,best,{started:true,walk:1,dir:r()<.5?1:-1,rest:0,turn:0,fear:0,met:false,gesture:false,route:null,down:0,hp:100,pace:r()*6})
+ p.a=p.along?(p.dir>0?pi:0):p.dir*pi/2
+}
+function refreshCrowd(){
+ let initial=!crowdOrigin||dist(crowdOrigin,hero)>75
+ if(!initial&&t<cycle)return
+ cycle=t+.4;crowdOrigin=point(hero.x,hero.z)
+ if(initial)for(let p of locals)p.started=false
+ for(let [i,p] of locals.entries()){
+  if(!p.started||dist(p,hero)>59)newLane(p,initial,i)
+ }
+ for(let [i,p] of locals.entries()){
+  if(i%13!==0||!initial||!p.started)continue
+  let buddy=locals[i+1],q=step(p,p.a+pi/2,.84)
+  if(!blocked(q)&&max(abs(q.x),abs(q.z))<572){
+   Object.assign(buddy,q,{lane:p.along?q.x:q.z,along:p.along,dir:p.dir,a:p.a,stride:p.stride,started:true})
+  }
+ }
+ for(let pet of pets){
+  if(initial||dist(pet,hero)>57||pet.owner&&dist(pet.owner,pet)>35&&dist(pet,hero)>24){
+   let owner=locals[pet.i*5+2],q=step(owner,owner.a+pi/2,.68)
+   Object.assign(pet,blocked(q)?point(owner.x,owner.z):q,{owner:pet.cat?null:owner,a:owner.a,stop:0})
+  }
+ }
+}
+function walkLocal(p){
+ p.fear-=dt;p.rest-=dt;p.turn-=dt;p.gesture=false
+ if(p.fear>0){
+  p.walk=5;p.a=ang(hero,p)
+  if(!move(p,p.a,p.walk*dt))move(p,p.a+pi/2,p.walk*dt)
+  if(p.fear<=dt){
+   let dx=p.x-48*Math.round(p.x/48),dz=p.z-48*Math.round(p.z/48)
+   p.along=abs(abs(dx)-7)<abs(abs(dz)-7);let e=p.along?dx:dz
+   p.lane=(p.along?p.x:p.z)-e+(e<0?-7:7)
+  }
+  return
+ }
+ if(p.rest>0){p.walk=0;p.gesture=p.rest>1.3;return}
+ let crossing=p.along?p.z:p.x,edge=crossing-Math.round(crossing/48)*48
+ let a=p.along?(p.dir>0?pi:0):p.dir*pi/2
+ if(p.turn<=0&&abs(abs(edge)-6.9)<.19){
+  p.turn=2.2
+  if(r()<.34){
+   p.along=!p.along;p.lane=crossing;p.dir=r()<.5?1:-1;return
+  }
+  if(r()<.22){p.rest=1+r()*2;return}
+ }
+ let danger=cars.some(v=>dist(v,p)<4&&abs(v.v)>2&&dist(step(v,v.a,1),p)<dist(v,p))
+ if(danger){p.walk=0;return}
+ if(r()<dt*.018&&abs(edge)>9){p.rest=1+r()*3;p.a=a+pi/2;return}
+ let lead=step(p,a,.56)
+ for(let other of locals){
+  if(other===p||!other.started||other.hp<=0||abs(other.x-lead.x)>1||abs(other.z-lead.z)>1)continue
+  if(dist(lead,other)<.66&&dist(p,other)>dist(lead,other)){
+   if(abs(delta(a,other.a))<.55){p.walk=0;return}
+   let side=step(p,a+pi/2,dt*.93)
+   if(!blocked(side,.32)&&abs((p.along?side.x:side.z)-p.lane)<1.02)Object.assign(p,side)
+   break
+  }
+ }
+ if(cars.some(v=>dist(lead,v)<1.43&&dist(p,v)>dist(lead,v))){p.dir*=-1;p.turn=1;return}
+ let drift=p.lane-(p.along?p.x:p.z)
+ if(abs(drift)>.04){let q=point(p.x,p.z);q[p.along?'x':'z']+=clamp(drift,-.25*dt,.25*dt);if(!blocked(q))Object.assign(p,q)}
+ p.walk=p.stride;p.a+=delta(p.a,a)*min(1,dt*9)
+ if(!move(p,a,p.walk*dt,.28)){p.dir*=-1;p.turn=1}
+}
+function animatePets(){
+ for(let p of pets){
+  let speed=0
+  if(mode==='play'){
+   p.stop-=dt
+   let owner=p.owner
+   if(owner&&owner.hp>0){
+    let aim=step(step(owner,owner.a+pi/2,.78),owner.a,.79),d=dist(aim,p)
+    if(d>7){aim=owner;d=dist(aim,p)}
+    if(d>.32){p.a+=delta(p.a,ang(p,aim))*min(1,dt*8);speed=min(5,owner.walk+d*.95)}
+   }else if(p.stop<0){
+    speed=1.04;if(r()<dt*.25){p.stop=1+r()*2;p.a+=pi*(r()-.5)}
+   }
+   if(dist(hero,p)<1.55){p.a=ang(hero,p);speed=2.25}
+   if(speed){
+    let next=step(p,p.a,speed*dt)
+    if(cars.some(v=>dist(next,v)<1.8&&dist(p,v)>dist(next,v))||!move(p,p.a,speed*dt,.18))p.a+=pi*.7
+   }
+   p.pace+=dt*speed*6
+  }
+  p.g.position.set(p.x,.12,p.z);p.g.rotation.y=-p.a
+  p.tail.rotation.z=sin(t*(p.cat?3:8)+p.i)*.48;p.tail.rotation.x=p.cat?.25:1.05
+  p.head.rotation.y=sin(t*2+p.i)*.26;p.head.rotation.x=p.stop>0?-.63:0
+  p.trunk.position.y=.432+abs(sin(p.pace))*.024
+  p.legs.forEach((l,i)=>l.rotation.x=(i===1||i===2?1:-1)*sin(p.pace)*.52)
+ }
+}
 
 requestAnimationFrame(frame)
 </script></html>
